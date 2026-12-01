@@ -1,0 +1,31 @@
+{
+  "trip_v": 2.5,
+  "reset_v": 3.1,
+  "active_cells": 4,
+  "samples": [
+    {
+      "ms": 0,
+      "stage": "baseline",
+      "reply": ":85 {\"rCellVoltages_V\":[3.2,3.3,3.3,3.2,0,0,0,0,0,0,0,0,0,0,0,0],\"rErrorFlags\":0}",
+      "discharge_observed": true
+    },
+    {
+      "ms": 1000,
+      "stage": "low",
+      "reply": ":85 {\"rCellVoltages_V\":[2.4,3.3,3.3,3.2,0,0,0,0,0,0,0,0,0,0,0,0],\"rErrorFlags\":1}",
+      "discharge_observed": false
+    },
+    {
+      "ms": 2000,
+      "stage": "hysteresis",
+      "reply": ":85 {\"rCellVoltages_V\":[2.9,3.3,3.3,3.2,0,0,0,0,0,0,0,0,0,0,0,0],\"rErrorFlags\":1}",
+      "discharge_observed": false
+    },
+    {
+      "ms": 3000,
+      "stage": "recovered",
+      "reply": ":85 {\"rCellVoltages_V\":[3.2,3.3,3.3,3.2,0,0,0,0,0,0,0,0,0,0,0,0],\"rErrorFlags\":0}",
+      "discharge_observed": true
+    }
+  ]
+}
