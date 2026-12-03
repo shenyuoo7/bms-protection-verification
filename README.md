@@ -1,21 +1,28 @@
-# Libre Solar 电池管理板单体欠压保护回放系统
+# Libre Solar BMS C1 单体欠压保护与恢复回放
 
-以电池组单节电压、保护标志和放电开关观测值重建欠压过程，检查正常、触发、回差保持和恢复四个阶段。逐点列出预期与实测状态，供定位提前恢复等保护异常。
+Libre Solar BMS C1 面向串联电池组，板上的 BQ76952 监测单体电压，高侧 MOSFET 控制充放电通路，ESP32-C3 提供控制和通信。验证欠压保护时，要找出最低的一节，还要判断电压回升后开关在哪一步允许放电。回放程序读取 ThingSet 的 `:85` 响应和单独记录的放电通路状态，逐点比较预期保护、实际故障位与开关观测值。
 
-## 回放单体欠压到恢复的过程
+## 四串电池的一次欠压与恢复
 
-运行环境为 Python 3.11 或更高版本。
+样例的触发电压为 2.5 V，恢复阈值为 3.1 V。每次响应保留 16 个通道位置，按配置只取前四个有效单体，避免将未使用通道的零当成欠压。
+
+| 时刻 | 最低单体 | 故障位 0 | 放电观测 | 判定依据 |
+| --- | --- | --- | --- | --- |
+| 0 s | 3.2 V | 0 | 开 | 初始正常 |
+| 1 s | 2.4 V | 1 | 关 | 低于触发阈值 |
+| 2 s | 2.9 V | 1 | 关 | 回差区保留上次的欠压状态 |
+| 3 s | 3.2 V | 0 | 开 | 超过恢复阈值 |
+
+等于触发值时即锁存，锁存后必须高于恢复阈值才清除。若回差区里故障位先清零、放电通路也提前开启，报告在同一采样点列出 `uv_flag_mismatch` 和 `discharge_observation_mismatch`。若有其他故障位，程序单独标记，避免把关断原因都归到欠压。
+
+## 复现四个采样点
+
+从仓库根目录运行，使用 Python 3.11 或更高版本和标准库。
 
 ```sh
 cd project-extensions/bms-protection-verification
-python c1_uv_replay.py demo.json
+python -B c1_uv_replay.py demo.json
 python -B -m unittest discover -s . -v
 ```
 
-四串合成回放中，最低单节电压降至 2.4 V 后禁止放电，回升到 2.9 V 仍保持关断，至 3.2 V 才恢复。回差区内提前清除保护的样例被检出。
-
-## 实现与文档
-
-- [查看核心源码 · c1_uv_replay.py](project-extensions/bms-protection-verification/c1_uv_replay.py)
-- [电池管理板电路](kicad) · [硬件手册](manual) · [测试资料](testing)
-- [接口、输入格式与示例](project-extensions/bms-protection-verification/IMPLEMENTATION.md) · [Libre Solar BMS C1 板卡文档](README.upstream.md)
+示例四项 `issues` 都为空，总判定 `passed` 为 true。三项回归覆盖闲置通道、其他故障及提前恢复。表中时间来自合成的稳态记录，判定范围限于采样点状态，保护动作延时及 MOSFET 的实际开关波形需要台架测量。
