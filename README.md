@@ -18,8 +18,4 @@ python -B -m unittest discover -s . -v
 
 - [查看核心源码 · c1_uv_replay.py](project-extensions/bms-protection-verification/c1_uv_replay.py)
 - [电池管理板电路](kicad) · [硬件手册](manual) · [测试资料](testing)
-- [接口、输入格式与示例](project-extensions/bms-protection-verification/IMPLEMENTATION.md)
-
-## 开源组件与许可
-
-Libre Solar BMS C1 提供电池管理板原理图与测试资料。 [Libre Solar BMS C1 固定版本](https://github.com/LibreSolar/bms-c1/tree/7c2dcc1c4f266ce2a977c386ddaa4319f1ed1095) · [构建文档](README.upstream.md) · [许可说明](LICENCE)
+- [接口、输入格式与示例](project-extensions/bms-protection-verification/IMPLEMENTATION.md) · [Libre Solar BMS C1 板卡文档](README.upstream.md)
